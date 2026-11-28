@@ -12,10 +12,10 @@ const neuId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 
 // Zahl aus einer Eingabe lesen (Komma oder Punkt). Gibt null zurück, wenn nichts Brauchbares dasteht.
 const zahl = (s) => {
-  const n = parseFloat(String(s ?? '').replace(',', '.'));
+  const n = parseFloat(String(s ?? '').replace(',', '.').replace('−', '-'));
   return Number.isFinite(n) ? n : null;
 };
-const kg = (n) => (n == null ? '–' : (Math.round(n * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }));
+const kg = (n) => (n == null ? '–' : (Math.round(n * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }).replace('-', '−'));
 const rund1 = (n) => (Math.round(n * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
 const TAG = 86400000;

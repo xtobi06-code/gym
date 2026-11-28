@@ -76,7 +76,7 @@ function trainingHtml(t) {
         </header>
         <div class="uek-inhalt">
           ${p.notiz ? `<div class="notizkarte fest">${ic('notiz', 18)}<p>${esc(p.notiz)}</p></div>` : ''}
-          <div class="liste saetze">${p.saetze.map((x, i) => `<div class="zeile satz fest ${x.auf ? 'warm' : ''}"><span class="nr">${satzLabel(p, i)}</span><div class="haupt"><div class="werte"><span class="z">${vz(p.ue)}${kg(x.g)}</span><span class="e">kg</span><span class="mal">×</span><span class="z">${x.w}</span></div>${x.auf ? '<small>Aufwärmen</small>' : ''}</div></div>`).join('')}</div>
+          <div class="liste saetze">${p.saetze.map((x, i) => `<div class="zeile satz fest ${x.auf ? 'warm' : ''}"><span class="nr">${satzLabel(p, i)}</span><div class="haupt"><div class="werte"><span class="z">${vz(p.ue, x.g)}${kg(x.g)}</span><span class="e">kg</span><span class="mal">×</span><span class="z">${x.w}</span></div>${x.auf ? '<small>Aufwärmen</small>' : ''}</div></div>`).join('')}</div>
           ${m ? `<div class="fb-hinweis">${ic(m.ic, 18)}<span>Fürs nächste Mal: <b>${m.lang}</b></span></div>` : ''}
         </div>
       </article>`;
@@ -157,7 +157,7 @@ const Kraft = {
     return `${fmtWochentag.format(p.ts)}: bester Satz ${this.satzText(p)}` + (modus === 'kg' ? `, geschätzt ${rund1(p.y)} kg` : '');
   },
   // Ohne Gewicht (Körpergewichtsübung ohne Zusatz) steht kein „0 kg“ da
-  satzText(r, kurz = false) { return r.g > 0 ? `${vz(this.id)}${kg(r.g)} kg × ${r.w}` : kurz ? `${r.w} Wdh.` : `Körpergewicht × ${r.w}`; },
+  satzText(r, kurz = false) { return r.g ? `${vz(this.id, r.g)}${kg(r.g)} kg × ${r.w}` : kurz ? `${r.w} Wdh.` : `Körpergewicht × ${r.w}`; },
 
   // Liniendiagramm: eine Achse, Zeit nach rechts
   diagramm(punkte, echte, wahl, modus) {

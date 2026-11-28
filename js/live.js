@@ -180,12 +180,12 @@ const Live = {
     if (s.auf) unter = 'Aufwärmen';
     else {
       const k = +satzLabel(p, si) - 1, a = alt ? alt.p.saetze[k] : null;
-      unter = a ? `Letztes Mal ${vz(p.ue)}${kg(a.g)} kg × ${a.w}` : (p.wmin && p.wmax ? `Ziel ${p.wmin} bis ${p.wmax} Wiederholungen` : '');
+      unter = a ? `Letztes Mal ${vz(p.ue, a.g)}${kg(a.g)} kg × ${a.w}` : (p.wmin && p.wmax ? `Ziel ${p.wmin} bis ${p.wmax} Wiederholungen` : '');
     }
     return `<div class="zeile satz ${s.ok ? 'ok' : ''} ${s.auf ? 'warm' : ''}" data-akt="satzAuf" data-si="${si}" data-wisch="satz">
       <span class="nr">${satzLabel(p, si)}</span>
       <div class="haupt">
-        <div class="werte ${s.g == null ? 'offen' : ''}"><span class="z">${s.g == null ? '' : vz(p.ue)}${kg(s.g)}</span><span class="e">kg</span><span class="mal">×</span><span class="z">${s.w ?? '–'}</span></div>
+        <div class="werte ${s.g == null ? 'offen' : ''}"><span class="z">${s.g == null ? '' : vz(p.ue, s.g)}${kg(s.g)}</span><span class="e">kg</span><span class="mal">×</span><span class="z">${s.w ?? '–'}</span></div>
         ${s.pr && s.ok ? `<small class="pr-zeile">${ic('stern', 14)} Neuer Bestwert</small>` : unter ? `<small>${unter}</small>` : ''}
       </div>
       <button class="haken ${s.ok ? 'an' : ''}" data-akt="satzOk" data-si="${si}" aria-label="Satz ${satzLabel(p, si)} ${s.ok ? 'wieder öffnen' : 'abhaken'}" aria-pressed="${!!s.ok}">${ic('check', 22)}</button>

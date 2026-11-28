@@ -132,7 +132,8 @@ function gewichtVon(ue) {
   return ue.typ ? ue : null;
 }
 // Bei Körpergewichtsübungen ist das eingetragene Gewicht ein Zusatz, deshalb mit Pluszeichen
-const vz = (ueId) => { const g = gewichtVon(finde('uebungen', ueId)); return g && g.typ === 'koerper' ? '+' : ''; };
+// Körpergewicht: Zusatzgewicht mit +, Unterstützung (etwa Füße auf einer Stütze) negativ
+const vz = (ueId, w) => { const g = gewichtVon(finde('uebungen', ueId)); return g && g.typ === 'koerper' && !(w < 0) ? '+' : ''; };
 // Gliederung im Studio, abgeleitet aus Equipment und Gerät
 const KATEGORIEN = ['Freihantel', 'Kabel', 'Maschinen', 'Plate-Loaded', 'eGym', 'Körpergewicht', 'Sonstiges'];
 const katVonGeraet = (g) => (/egym/i.test(g.marke || '') ? 'eGym' : g.typ === 'scheiben' ? 'Plate-Loaded' : g.typ === 'koerper' ? 'Körpergewicht' : g.typ === 'kurzhantel' ? 'Freihantel' : /kabel|seil|cable/i.test(g.name) ? 'Kabel' : 'Maschinen');
