@@ -15,6 +15,7 @@
   --zahl: "Avenir Next Condensed", "DIN Condensed", "Arial Narrow", "Roboto Condensed", ui-sans-serif, sans-serif;
   --titel: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", ui-sans-serif, sans-serif;
   --tag: var(--pin);
+  --pin-matt: color-mix(in srgb, var(--pin) 45%, var(--karte3));
   --oben: env(safe-area-inset-top, 0px); --unten: env(safe-area-inset-bottom, 0px);
 }
 /* Erscheinungsbild: automatisch nach iPhone, oder fest hell/dunkel über data-thema (Einstellungen) */
@@ -690,3 +691,7 @@ img.vorschau.da, .ablauf img.eins.da { opacity: 1; }
 /* Blätter mit Übungskarten bekommen den Seitenhintergrund, damit sich die Karten abheben wie live */
 .blatt:has(.uekarte) { background: var(--bg); }
 .blatt:has(.uekarte) .gruppe { background: var(--karte); }
+
+/* Unter den Wochenkreisen: Pause und Woanders trainiert nebeneinander */
+.wochenknoepfe { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wochenknoepfe .pausenknopf:last-child { margin-right: -6px; }

@@ -45,7 +45,7 @@ function kalenderHtml() {
     for (let d = 1; d <= tage; d++) {
       const k = `${jahr}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, t = proTag.get(k);
       if (t) n++;
-      zellen += `<i class="tag ${t ? 'an' : ''} ${k === heute ? 'heute' : ''}" ${t ? `style="--c:${planFarbe(t.farbe)}"` : ''}></i>`;
+      zellen += `<i class="tag ${t ? 'an' : ''} ${k === heute ? 'heute' : ''}" ${t ? `style="--c:${trainingFarbe(t)}"` : ''}></i>`;
     }
     h += `<div class="monat" role="img" aria-label="${MONATE[m]}: ${n} ${n === 1 ? 'Training' : 'Trainings'}"><h4>${MONATE[m]}<span>${n || ''}</span></h4><div class="tage kopfzeile">${'MDMDFSS'.split('').map((c) => `<b>${c}</b>`).join('')}</div><div class="tage">${zellen}</div></div>`;
   }
@@ -54,8 +54,8 @@ function kalenderHtml() {
   const letzte = [...imQ].reverse().slice(0, ui.alle ? 400 : 6);
   if (letzte.length) {
     h += `<div class="gruppe-titel">${ui.alle ? 'Alle Trainings ' + quartalName(q) : 'Letzte Trainings'}</div><div class="liste">${letzte.map((t) => `<button class="zeile" data-akt="trainingAuf" data-id="${t.id}">
-        <span class="farbpunkt" style="background:${planFarbe(t.farbe)}"></span>
-        <div class="haupt"><b>${esc(t.name)}</b><small>${fmtWochentag.format(t.start)}, ${dauer(t.ende - t.start)}, ${satzZahl(t)} Sätze</small></div>${ic('chevR', 16)}</button>`).join('')}</div>`;
+        <span class="farbpunkt" style="background:${trainingFarbe(t)}"></span>
+        <div class="haupt"><b>${esc(t.name)}</b><small>${esc([fmtWochentag.format(t.start), t.ende > t.start ? dauer(t.ende - t.start) : '', t.woanders && !satzZahl(t) ? 'woanders trainiert' : `${satzZahl(t)} Sätze`].filter(Boolean).join(', '))}</small></div>${ic('chevR', 16)}</button>`).join('')}</div>`;
     if (!ui.alle && imQ.length > 6) h += `<button class="textknopf mittig" data-akt="alleTrainings">Alle ${imQ.length} anzeigen</button>`;
   }
   return h;
@@ -63,6 +63,9 @@ function kalenderHtml() {
 
 /* Ein gespeichertes Training ansehen */
 function trainingHtml(t) {
+  if (t.woanders && !t.punkte.length) return `<p class="hinweis oben">${esc([fmtLang.format(t.start), t.ende > t.start ? dauer(t.ende - t.start) : ''].filter(Boolean).join(', '))}</p>
+    <div class="leer"><h2>Woanders trainiert</h2><p>Zählt für Woche, Serie und Kalender. Die Sätze lassen sich später nachtragen.</p></div>
+    <button class="textknopf rot mittig" data-akt="trainingWeg" data-id="${t.id}">Eintrag löschen</button>`;
   return `<p class="hinweis oben">${fmtLang.format(t.start)}, ${dauer(t.ende - t.start)}, ${Math.round(volumen(t)).toLocaleString('de-DE')} kg bewegt</p>
     ${t.punkte.map((p) => {
       const ue = finde('uebungen', p.ue), a = arbeitsSaetze(p), m = MARKEN[p.marke];

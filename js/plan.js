@@ -8,6 +8,8 @@ function kopf(titel, rechts = '') {
 }
 // Alle Trainingstage teilen sich die Kontrastfarbe: im Kalender zählt nur, ob trainiert wurde
 const planFarbe = () => 'var(--pin)';
+// Woanders trainiert (etwa zuhause, mit Bevel getrackt): zählt mit, aber zurückhaltender gefärbt
+const trainingFarbe = (t) => (t.woanders ? 'var(--pin-matt)' : planFarbe(t.farbe));
 
 const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -21,14 +23,40 @@ function wocheHtml() {
     const t = D.trainings.find((x) => tagStart(x.start) === von);
     if (t) n++;
     const frisch = t && ui.neuTag === tagKey(von);
-    return `<div class="wtag ${t ? 'an' : ''} ${frisch ? 'frisch' : ''} ${von === heute ? 'heute' : ''} ${von > heute ? 'spaeter' : ''}" ${t ? `style="--c:${planFarbe(t.farbe)}"` : ''}><span class="scheibchen">${t ? ic('check', 16) : ''}</span><small>${name}</small></div>`;
+    return `<div class="wtag ${t ? 'an' : ''} ${frisch ? 'frisch' : ''} ${von === heute ? 'heute' : ''} ${von > heute ? 'spaeter' : ''}" ${t ? `style="--c:${trainingFarbe(t)}"` : ''}><span class="scheibchen">${t ? ic('check', 16) : ''}</span><small>${name}</small></div>`;
   }).join('');
   ui.neuTag = null;   // die Füll-Animation nur einmal zeigen
   // Rechts die Serie: Wochen in Folge mit Training, bei Pause der Hinweis, dass sie hält
   const info = D.trainings.length ? `<span class="streak-marke" title="Wochen in Folge aktiv">${pause ? '<small>Pause, die Serie bleibt</small>' : ''}<span class="zahl">${serie()}</span>${ic('flamme', 20)}</span>` : '';
   return `<div class="woche ${pause ? 'pausiert' : ''}"><div class="woche-kopf"><b>Diese Woche</b>${info}</div><div class="wtage">${tage}</div>
-    <button class="textknopf leise pausenknopf" data-akt="wochePause">${pause ? 'Pause aufheben' : 'Krank oder im Urlaub? Woche pausieren'}</button></div>`;
+    <div class="wochenknoepfe"><button class="textknopf leise pausenknopf" data-akt="wochePause">${pause ? 'Pause aufheben' : 'Krank oder im Urlaub? Woche pausieren'}</button>
+    <button class="textknopf leise pausenknopf" data-akt="woanders">Woanders trainiert</button></div></div>`;
 }
+Object.assign(Akt, {
+  woanders() {
+    const heute = tagKey(Date.now());
+    Blatt.auf({
+      titel: 'Woanders trainiert', aktion: { text: 'Sichern', akt: 'woandersSichern' },
+      html: `<div class="gruppe">
+        <label class="zeile feldzeile"><span>Datum</span><input type="date" id="wo-d" value="${heute}" max="${heute}"></label>
+        ${feld('Bezeichnung', 'id="wo-n" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"', 'ZUHAUSE')}
+        ${zahlfeld('Dauer', 'id="wo-m" placeholder="optional"', null, 'min')}
+      </div>
+      <p class="hinweis">Zählt für Woche, Serie und Kalender, ohne Sätze. Die Sätze lassen sich später nachtragen.</p>`,
+    });
+  },
+  woandersSichern() {
+    const d = $('#wo-d').value, name = ($('#wo-n').value.trim() || 'ZUHAUSE').toUpperCase(), min = zahl($('#wo-m').value) || 0;
+    if (!d) return toast('Wähle ein Datum');
+    const [j, m, t] = d.split('-').map(Number);
+    let start = new Date(j, m - 1, t, 18).getTime();
+    if (d === tagKey(Date.now())) start = Math.min(start, Date.now() - min * 60000);
+    const neu = setze('trainings', { id: neuId(), plan: '', name, farbe: -1, woanders: 1, start, ende: start + min * 60000, punkte: [] });
+    ui.neuTag = tagKey(neu.start);
+    Blatt.zu(); zeichne();
+    toast('Eingetragen');
+  },
+});
 Akt.wochePause = () => {
   const w = wocheVon(Date.now()), p = D.pausen.find((x) => x.woche === w);
   if (p) entferne('pausen', p.id); else setze('pausen', { id: neuId(), woche: w });
