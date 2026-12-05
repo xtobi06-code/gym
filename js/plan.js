@@ -89,11 +89,12 @@ function kachelHtml(p, art) {
   const saetze = p.punkte.reduce((a, x) => a + (finde('uebungen', x.ue) ? x.saetze || 0 : 0), 0);
   const info = `${namen.length} ${namen.length === 1 ? 'Übung' : 'Übungen'}, ${saetze} ${saetze === 1 ? 'Satz' : 'Sätze'}, ${letzt ? 'zuletzt ' + vorWieLang(letzt.start) : 'noch nie trainiert'}`;
   if (art === 'dran') return `<div class="hero dran" data-akt="planAuf" data-id="${p.id}" role="button" tabindex="0">
-      <div class="hero-kopf"><span class="hero-marke">Als Nächstes</span><span class="hero-nr zahl dauer">~${dauerSchaetzung(p)}</span></div>
+      <div class="hero-kopf"><span class="hero-marke">Als Nächstes</span>${p.punkte.length ? `<span class="hero-nr zahl dauer">~${dauerSchaetzung(p)}</span>` : ''}</div>
       <h2>${esc(p.name)}</h2>
       <p>${esc(vorschau)}</p>
       <small>${info}</small>
-      <button class="knopf haupt breit gross" data-akt="start" data-plan="${p.id}">${ic('play', 20)} ${esc(p.name)} starten</button>
+      ${p.punkte.length ? `<button class="knopf haupt breit gross" data-akt="start" data-plan="${p.id}">${ic('play', 20)} ${esc(p.name)} starten</button>`
+    : `<button class="knopf haupt breit gross" data-akt="planAuf" data-id="${p.id}">${ic('plus', 20)} Übungen festlegen</button>`}
     </div>`;
   if (art === 'klein') return `<div class="kachel klein" data-akt="planAuf" data-id="${p.id}" role="button" tabindex="0">
       <div class="kachel-text"><h2>${esc(p.name)}</h2><small>${info}</small></div>
@@ -126,7 +127,8 @@ function zeigeTraining() {
     // Dran ist im aktiven Split der Trainingstag, der am längsten nicht mehr war
     const zuletzt = (p) => { const x = [...D.trainings].reverse().find((y) => y.plan === p.id); return x ? x.start : 0; };
     const meine = D.plaene.filter((p) => splitKey(p.split) === aktiv).map((p) => ortPlan(p));
-    const dran = [...meine].filter((p) => p.punkte.length).sort((a, b) => zuletzt(a) - zuletzt(b))[0] || null;
+    // Zuhause zählt auch ein Tag ohne Heim-Übungen: Er ist trotzdem dran und bekommt einen Knopf zum Einrichten
+    const dran = [...meine].filter((p) => p.punkte.length || istZuhause()).sort((a, b) => zuletzt(a) - zuletzt(b))[0] || null;
     if (splits.length > 1) h += `<button class="splitzeile" data-akt="splitWechsel"><span><small>Aktueller Split</small><b>${esc(splitName(aktiv))}</b></span>${ic('chevD', 18)}</button>`;
     h += `<div class="kacheln">${dran ? kachelHtml(dran, 'dran') : ''}${meine.filter((p) => p !== dran).map((p) => kachelHtml(p, 'normal')).join('')}</div>`;
     const andere = splits.filter((s) => s !== aktiv);
