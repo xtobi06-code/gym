@@ -30,9 +30,10 @@ function wocheHtml() {
   const info = D.trainings.length ? `<span class="streak-marke" title="Wochen in Folge aktiv">${pause ? '<small>Pause, die Serie bleibt</small>' : ''}<span class="zahl">${serie()}</span>${ic('flamme', 20)}</span>` : '';
   return `<div class="woche ${pause ? 'pausiert' : ''}"><div class="woche-kopf"><b>Diese Woche</b>${info}</div><div class="wtage">${tage}</div>
     <div class="wochenknoepfe"><button class="textknopf leise pausenknopf" data-akt="wochePause">${pause ? 'Pause aufheben' : 'Krank oder im Urlaub? Woche pausieren'}</button>
-    <button class="textknopf leise pausenknopf" data-akt="woanders">Woanders trainiert</button></div></div>`;
+    </div></div>`;
 }
 Object.assign(Akt, {
+  ort(el) { setze('einst', { ...studioEinst(), zuhause: el.dataset.k === 'zuhause' }); zeichne(); },
   woanders() {
     const heute = tagKey(Date.now());
     Blatt.auf({
@@ -65,7 +66,7 @@ Akt.wochePause = () => {
 
 // Geschätzte Dauer: Schnitt der letzten Trainings dieses Tags, sonst aus Sätzen und Pausen gerechnet, auf 5 Minuten gerundet
 function dauerSchaetzung(p) {
-  const fruehere = D.trainings.filter((x) => x.plan === p.id && x.ende > x.start).slice(-3);
+  const fruehere = D.trainings.filter((x) => x.plan === p.id && x.ende > x.start && !!x.woanders === istZuhause()).slice(-3);
   let ms;
   if (fruehere.length) ms = fruehere.reduce((a, x) => a + (x.ende - x.start), 0) / fruehere.length;
   else {
@@ -119,11 +120,12 @@ function zeigeTraining() {
       <p>${hatUe ? 'Ein Trainingstag ist eine feste Reihenfolge von Übungen, zum Beispiel Push, Pull oder Beine.' : 'Trag unter Studio ein, was du trainierst. Daraus baust du danach deine Trainingstage.'}</p>
       ${hatUe ? `<button class="knopf haupt" data-akt="planNeu">${ic('plus', 18)} Trainingstag anlegen</button>` : `<button class="knopf haupt" data-akt="tab" data-tab="studio">Zum Studio</button>`}</div>`;
   } else {
+    h += `<div class="segment ortwahl" role="group" aria-label="Wo trainierst du?">${[['studio', 'Studio'], ['zuhause', 'Zuhause']].map(([k, l]) => `<button class="${(k === 'zuhause') === istZuhause() ? 'an' : ''}" data-akt="ort" data-k="${k}" aria-pressed="${(k === 'zuhause') === istZuhause()}">${l}</button>`).join('')}</div>`;
     h += wocheHtml();
     const splits = splitsVon(), aktiv = aktiverSplit();
     // Dran ist im aktiven Split der Trainingstag, der am längsten nicht mehr war
     const zuletzt = (p) => { const x = [...D.trainings].reverse().find((y) => y.plan === p.id); return x ? x.start : 0; };
-    const meine = D.plaene.filter((p) => splitKey(p.split) === aktiv);
+    const meine = D.plaene.filter((p) => splitKey(p.split) === aktiv).map((p) => ortPlan(p));
     const dran = [...meine].filter((p) => p.punkte.length).sort((a, b) => zuletzt(a) - zuletzt(b))[0] || null;
     if (splits.length > 1) h += `<button class="splitzeile" data-akt="splitWechsel"><span><small>Aktueller Split</small><b>${esc(splitName(aktiv))}</b></span>${ic('chevD', 18)}</button>`;
     h += `<div class="kacheln">${dran ? kachelHtml(dran, 'dran') : ''}${meine.filter((p) => p !== dran).map((p) => kachelHtml(p, 'normal')).join('')}</div>`;
@@ -157,8 +159,10 @@ const PlanEd = {
   auf(id) {
     const o = id ? finde('plaene', id) : null;
     this.neu = !o;
-    this.p = o ? structuredClone(o) : { id: neuId(), name: '', farbe: 0, split: aktiverSplit(), punkte: [] };
-    this.b = Blatt.auf({ titel: o ? 'Trainingstag' : 'Neuer Trainingstag', voll: true, html: this.html(), aktion: { text: 'Sichern', akt: 'planSichern' } });
+    // Zuhause bearbeitet man die Heim-Liste des Tags, die Studio-Liste bleibt unberührt
+    this.heim = istZuhause();
+    this.p = o ? { ...structuredClone(o), punkte: structuredClone(ortListe(o, this.heim)) } : { id: neuId(), name: '', farbe: 0, split: aktiverSplit(), punkte: [] };
+    this.b = Blatt.auf({ titel: (o ? 'Trainingstag' : 'Neuer Trainingstag') + (this.heim ? ' zuhause' : ''), voll: true, html: this.html(), aktion: { text: 'Sichern', akt: 'planSichern' } });
     sortierbar($('#plan-punkte', this.b.el), { eintrag: '.punkt', griff: '.uek-kopf', fertig: (von, nach) => { verschiebe(this.p.punkte, von, nach); this.neuPunkte(); } });
   },
 
@@ -228,7 +232,8 @@ Object.assign(Akt, {
     if (!p.name) { toast('Gib dem Trainingstag einen Namen'); const i = $('[data-ein="planName"]', PlanEd.b.el); if (i) i.focus(); return; }
     p.split = splitKey(p.split).trim();
     for (const x of p.punkte) if (x.wmin && x.wmax && x.wmin > x.wmax) [x.wmin, x.wmax] = [x.wmax, x.wmin];
-    setze('plaene', p);
+    if (PlanEd.heim) { const o = finde('plaene', p.id); setze('plaene', { ...p, punkte: o ? o.punkte : [], heim: p.punkte }); }
+    else setze('plaene', p);
     PlanEd.b.zu(); zeichne();
   },
   async planWeg() {

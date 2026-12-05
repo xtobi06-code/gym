@@ -199,7 +199,7 @@ const Live = {
     if (!plan) return null;
     const name = (id) => { const u = finde('uebungen', id); return u ? u.name : 'Übung'; };
     const idVon = (p) => p.statt || p.ue;
-    const alt = plan.punkte, neu = t.punkte;
+    const alt = ortListe(plan, !!t.woanders), neu = t.punkte;
     const teile = [];
     const neuIds = neu.map(idVon), altIds = alt.map((p) => p.ue);
     for (const p of neu) if (!altIds.includes(idVon(p))) teile.push(`+ ${name(idVon(p))}`);
@@ -217,7 +217,7 @@ const Live = {
   planUebernehmen() {
     const c = this.planAenderung();
     if (!c) return false;
-    setze('plaene', { ...c.plan, punkte: c.punkte });
+    setze('plaene', Aktiv.t.woanders ? { ...c.plan, heim: c.punkte } : { ...c.plan, punkte: c.punkte });
     return true;
   },
 
@@ -228,8 +228,7 @@ const Live = {
     return `
       ${t.punkte.length ? '' : `<div class="ue-kopf"><h2>Womit fängst du an?</h2><p>Füge die erste Übung hinzu.</p></div>`}
       <button class="knopf zweit breit" data-akt="liveUePlus">${ic('plus', 18)} Übung hinzufügen</button>
-      ${c ? `<div class="aenderung"><b>Du hast den Ablauf geändert</b><ul>${c.teile.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><button class="knopf zweit breit" data-akt="planUebernehmen">Im Trainingstag ${esc(c.plan.name)} speichern</button></div>` : ''}
-      ${t.punkte.length ? `<div class="gruppe"><label class="zeile feldzeile"><span>Woanders trainiert, etwa zuhause</span><input type="checkbox" class="schalter" data-ein="liveWoanders" ${t.woanders ? 'checked' : ''}></label></div>` : ''}
+      ${c ? `<div class="aenderung"><b>Du hast den Ablauf geändert</b><ul>${c.teile.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><button class="knopf zweit breit" data-akt="planUebernehmen">Im Trainingstag ${esc(c.plan.name)}${t.woanders ? ' für zuhause' : ''} speichern</button></div>` : ''}
       ${t.punkte.length ? `<button class="knopf haupt breit gross" data-akt="liveEnde">Training beenden</button><p class="hinweis mittig-text">${n} von ${a.length} Sätzen abgehakt. Offene Sätze werden nicht gespeichert.</p>` : ''}
       <button class="textknopf rot mittig" data-akt="liveVerwerfen">Training verwerfen</button>`;
   },
@@ -279,7 +278,7 @@ const Tausch = {
   auf(pi) {
     this.pi = pi;
     const t = Aktiv.t, p = t.punkte[pi], orig = p.statt || p.ue, ue = finde('uebungen', orig);
-    const plan = t.plan ? finde('plaene', t.plan) : null, pp = plan ? plan.punkte.find((x) => x.ue === orig) : null;
+    const plan = t.plan ? finde('plaene', t.plan) : null, pp = plan ? ortListe(plan, !!t.woanders).find((x) => x.ue === orig) : null;
     const imTraining = new Set(t.punkte.map((x) => x.ue));
     const alts = [...(p.statt ? [orig] : []), ...((pp && pp.alt) || [])].filter((id, i, l) => l.indexOf(id) === i && id !== p.ue && finde('uebungen', id));
     const muskel = ue ? ue.muskel : '';
@@ -300,7 +299,7 @@ const Tausch = {
     if (id !== orig) n.statt = orig;
     t.punkte[this.pi] = n;
     if (merken && t.plan) {
-      const plan = finde('plaene', t.plan), pp = plan && plan.punkte.find((x) => x.ue === orig);
+      const plan = finde('plaene', t.plan), pp = plan && ortListe(plan, !!t.woanders).find((x) => x.ue === orig);
       if (pp && id !== orig && !(pp.alt || []).includes(id)) { pp.alt = [...(pp.alt || []), id]; setze('plaene', plan); }
     }
     Aktiv.sichern();
@@ -313,7 +312,7 @@ Object.assign(Akt, {
   start(el) {
     if (Aktiv.t) { toast('Es läuft schon ein Training'); return Live.auf(); }
     const plan = el.dataset.plan ? finde('plaene', el.dataset.plan) : null;
-    if (plan && !plan.punkte.length) return toast('Dieser Trainingstag hat noch keine Übungen');
+    if (plan && !ortListe(plan).length) return toast(istZuhause() ? 'Für zuhause hat dieser Tag noch keine Übungen. Tipp ihn an, um sie festzulegen.' : 'Dieser Trainingstag hat noch keine Übungen');
     Aktiv.starte(el.dataset.plan);
     Live.auf();
   },
@@ -460,7 +459,6 @@ Live.nachHaken = function (pi, si, ok) {
 };
 
 Object.assign(Ein, {
-  liveWoanders(el) { if (el.checked) Aktiv.t.woanders = 1; else delete Aktiv.t.woanders; Aktiv.sichern(); },
   // Notiz zur Übung: gehört zur Übung selbst und steht bei jedem Training wieder da
   ueNotiz(el) {
     wachse(el);

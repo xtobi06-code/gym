@@ -695,3 +695,5 @@ img.vorschau.da, .ablauf img.eins.da { opacity: 1; }
 /* Unter den Wochenkreisen: Pause und Woanders trainiert nebeneinander */
 .wochenknoepfe { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .wochenknoepfe .pausenknopf:last-child { margin-right: -6px; }
+/* Ort: Studio oder Zuhause, oben auf der Trainingsseite */
+.segment.ortwahl { margin-bottom: 14px; }

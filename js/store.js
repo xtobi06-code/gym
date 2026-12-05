@@ -247,16 +247,22 @@ function serie() {
   return n;
 }
 
+/* Ort: Studio oder Zuhause. Jeder Trainingstag hat für zuhause eine eigene Übungsliste (plan.heim),
+   die Übungen und ihr Verlauf bleiben dieselben. */
+const istZuhause = () => !!(D.einst.find((x) => x.id === 'einst') || {}).zuhause;
+const ortListe = (p, heim = istZuhause()) => (heim ? p.heim || [] : p.punkte);
+const ortPlan = (p, heim) => ({ ...p, punkte: ortListe(p, heim) });
+
 /* Laufendes Training: liegt getrennt und wird nicht synchronisiert, bis es beendet ist */
 const Aktiv = {
   t: lager.get(LS_AKTIV, null),
   sichern() { if (this.t) lager.set(LS_AKTIV, this.t); else lager.del(LS_AKTIV); },
 
   starte(planId) {
-    const plan = planId ? finde('plaene', planId) : null;
+    const roh = planId ? finde('plaene', planId) : null, plan = roh ? ortPlan(roh) : null;
     this.t = {
       id: neuId(), plan: plan ? plan.id : '', name: plan ? plan.name.toUpperCase() : 'FREIES TRAINING', farbe: plan ? plan.farbe : -1,
-      start: Date.now(), pause: 0, punkte: [],
+      ...(istZuhause() ? { woanders: 1 } : {}), start: Date.now(), pause: 0, punkte: [],
     };
     if (plan) for (const pp of plan.punkte) if (finde('uebungen', pp.ue)) this.t.punkte.push(this.punkt(pp.ue, pp.saetze, pp.wmin, pp.wmax, pp.warm ? (pp.warmN || aufwaermAnzahl()) : 0));
     this.sichern();
