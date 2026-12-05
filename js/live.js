@@ -229,7 +229,8 @@ const Live = {
       ${t.punkte.length ? '' : `<div class="ue-kopf"><h2>Womit fängst du an?</h2><p>Füge die erste Übung hinzu.</p></div>`}
       <button class="knopf zweit breit" data-akt="liveUePlus">${ic('plus', 18)} Übung hinzufügen</button>
       ${c ? `<div class="aenderung"><b>Du hast den Ablauf geändert</b><ul>${c.teile.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><button class="knopf zweit breit" data-akt="planUebernehmen">Im Trainingstag ${esc(c.plan.name)} speichern</button></div>` : ''}
-      ${t.punkte.length ? `<button class="knopf haupt breit gross" data-akt="liveEnde">Training beenden</button><p class="hinweis mittig-text">${n} von ${a.length} Sätzen abgehakt. Offene Sätze und Aufwärmsätze werden nicht gespeichert.</p>` : ''}
+      ${t.punkte.length ? `<div class="gruppe"><label class="zeile feldzeile"><span>Woanders trainiert, etwa zuhause</span><input type="checkbox" class="schalter" data-ein="liveWoanders" ${t.woanders ? 'checked' : ''}></label></div>` : ''}
+      ${t.punkte.length ? `<button class="knopf haupt breit gross" data-akt="liveEnde">Training beenden</button><p class="hinweis mittig-text">${n} von ${a.length} Sätzen abgehakt. Offene Sätze werden nicht gespeichert.</p>` : ''}
       <button class="textknopf rot mittig" data-akt="liveVerwerfen">Training verwerfen</button>`;
   },
 
@@ -249,7 +250,7 @@ const Live = {
       if (vor > 0 && jetzt > vor + 0.05) best.push({ ue: finde('uebungen', p.ue), jetzt, vor });
     }
     const vorher = t.plan ? [...D.trainings].reverse().find((x) => x.plan === t.plan && x.id !== t.id) : null;
-    const fertig = setze('trainings', { id: t.id, plan: t.plan, name: t.name, farbe: t.farbe, start: t.start, ende: Date.now(), punkte });
+    const fertig = setze('trainings', { id: t.id, plan: t.plan, name: t.name, farbe: t.farbe, ...(t.woanders ? { woanders: 1 } : {}), start: t.start, ende: Date.now(), punkte });
     const vVol = vorher ? volumen(vorher) : 0, diff = vVol > 0 ? (volumen(fertig) - vVol) / vVol : null;
     const vergleich = diff == null ? '' : `<p class="vergleich ${diff > 0.005 ? 'mehr' : ''}">${Math.abs(diff) < 0.005 ? 'Genauso viel bewegt' : `${Math.round(Math.abs(diff) * 100)} % ${diff > 0 ? 'mehr' : 'weniger'} bewegt`} als beim letzten ${esc(t.name)} (${vorWieLang(vorher.start)})</p>`;
     Aktiv.t = null; Aktiv.sichern();
@@ -459,6 +460,7 @@ Live.nachHaken = function (pi, si, ok) {
 };
 
 Object.assign(Ein, {
+  liveWoanders(el) { if (el.checked) Aktiv.t.woanders = 1; else delete Aktiv.t.woanders; Aktiv.sichern(); },
   // Notiz zur Übung: gehört zur Übung selbst und steht bei jedem Training wieder da
   ueNotiz(el) {
     wachse(el);
