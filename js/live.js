@@ -249,7 +249,7 @@ const Live = {
       const jetzt = Math.max(0, ...arbeitsSaetze(p).map((s) => e1rm(s.g, s.w)));
       if (vor > 0 && jetzt > vor + 0.05) best.push({ ue: finde('uebungen', p.ue), jetzt, vor });
     }
-    const vorher = t.plan ? [...D.trainings].reverse().find((x) => x.plan === t.plan && x.id !== t.id) : null;
+    const vorher = t.plan ? [...D.trainings].reverse().find((x) => x.plan === t.plan && x.id !== t.id && !!x.woanders === !!t.woanders) : null;   // nur mit dem gleichen Ort vergleichen
     const fertig = setze('trainings', { id: t.id, plan: t.plan, name: t.name, farbe: t.farbe, ...(t.woanders ? { woanders: 1 } : {}), start: t.start, ende: Date.now(), punkte });
     const vVol = vorher ? volumen(vorher) : 0, diff = vVol > 0 ? (volumen(fertig) - vVol) / vVol : null;
     const vergleich = diff == null ? '' : `<p class="vergleich ${diff > 0.005 ? 'mehr' : ''}">${Math.abs(diff) < 0.005 ? 'Genauso viel bewegt' : `${Math.round(Math.abs(diff) * 100)} % ${diff > 0 ? 'mehr' : 'weniger'} bewegt`} als beim letzten ${esc(t.name)} (${vorWieLang(vorher.start)})</p>`;

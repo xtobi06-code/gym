@@ -133,7 +133,7 @@ function zeigeTraining() {
     h += `<div class="kacheln">${dran ? kachelHtml(dran, 'dran') : ''}${meine.filter((p) => p !== dran).map((p) => kachelHtml(p, 'normal')).join('')}</div>`;
     const andere = splits.filter((s) => s !== aktiv);
     if (andere.length) {
-      h += `<div class="trenner"><span>Andere Trainingstage</span></div>` + andere.map((s) => `<div class="gruppe-titel klein">${esc(splitName(s))}</div><div class="kacheln">${D.plaene.filter((p) => splitKey(p.split) === s).map((p) => kachelHtml(p, 'klein')).join('')}</div>`).join('');
+      h += `<div class="trenner"><span>Andere Trainingstage</span></div>` + andere.map((s) => `<div class="gruppe-titel klein">${esc(splitName(s))}</div><div class="kacheln">${D.plaene.filter((p) => splitKey(p.split) === s).map((p) => kachelHtml(ortPlan(p), 'klein')).join('')}</div>`).join('');
     }
     h += `<div class="knopfzeile"><button class="knopf zweit" data-akt="planNeu">${ic('plus', 18)} Trainingstag</button><button class="knopf zweit" data-akt="start" data-plan="">Freies Training</button></div>`;
   }
@@ -179,7 +179,7 @@ const PlanEd = {
       <div class="gruppe-titel">Übungen in dieser Reihenfolge</div>
       <div id="plan-punkte">${this.punkteHtml()}</div>
       <button class="knopf zweit breit" data-akt="planUePlus">${ic('plus', 18)} Übung hinzufügen</button>
-      ${this.neu ? '' : `<button class="textknopf rot mittig" data-akt="planWeg">Trainingstag löschen</button>`}`;
+      ${this.neu ? '' : `<button class="textknopf rot mittig" data-akt="planWeg">${this.heim ? 'Übungen für zuhause entfernen' : 'Trainingstag löschen'}</button>`}`;
   },
 
   punkteHtml() {
@@ -239,6 +239,13 @@ Object.assign(Akt, {
     PlanEd.b.zu(); zeichne();
   },
   async planWeg() {
+    // Zuhause nur die Heim-Liste leeren, der Tag fürs Studio bleibt
+    if (PlanEd.heim) {
+      if (!(await frage(`Die Übungen für zuhause von „${PlanEd.p.name}“ werden entfernt. Der Trainingstag im Studio bleibt.`))) return;
+      const o = finde('plaene', PlanEd.p.id);
+      if (o) setze('plaene', { ...o, heim: [] });
+      PlanEd.b.zu(); zeichne(); return;
+    }
     if (!(await frage(`„${PlanEd.p.name}“ wird gelöscht. Bereits gespeicherte Trainings bleiben erhalten.`))) return;
     entferne('plaene', PlanEd.p.id);
     PlanEd.b.zu(); zeichne();
