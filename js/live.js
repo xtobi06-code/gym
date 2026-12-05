@@ -204,13 +204,14 @@ const Live = {
     const neuIds = neu.map(idVon), altIds = alt.map((p) => p.ue);
     for (const p of neu) if (!altIds.includes(idVon(p))) teile.push(`+ ${name(idVon(p))}`);
     for (const p of alt) if (!neuIds.includes(p.ue)) teile.push(`− ${name(p.ue)}`);
-    for (const p of neu) { const a = alt.find((x) => x.ue === idVon(p)), n = arbeitsSaetze(p).length; if (a && a.saetze !== n) teile.push(`${name(a.ue)}: ${a.saetze} → ${n} Sätze`); }
+    for (const p of neu) { const a = alt.find((x) => x.ue === idVon(p)), n = arbeitsSaetze(p).length; if (a && !p.statt && a.saetze !== n) teile.push(`${name(a.ue)}: ${a.saetze} → ${n} Sätze`); }
     const reihenfolge = neuIds.filter((id) => altIds.includes(id)).join() !== altIds.filter((id) => neuIds.includes(id)).join();
     if (reihenfolge) teile.push('Reihenfolge geändert');
     if (!teile.length) return null;
     const punkte = neu.map((p) => {
       const a = alt.find((x) => x.ue === idVon(p));
-      return { ...(a || { wmin: 8, wmax: 12 }), ue: idVon(p), saetze: arbeitsSaetze(p).length };
+      // Bei getauschten Übungen (Gerät besetzt) bleibt die Satzzahl der eigentlichen Übung
+      return { ...(a || { wmin: 8, wmax: 12 }), ue: idVon(p), saetze: a && p.statt ? a.saetze : arbeitsSaetze(p).length || (a ? a.saetze : 1) };
     });
     return { plan, teile, punkte };
   },
