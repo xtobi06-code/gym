@@ -55,7 +55,7 @@ function kalenderHtml() {
   if (letzte.length) {
     h += `<div class="gruppe-titel">${ui.alle ? 'Alle Trainings ' + quartalName(q) : 'Letzte Trainings'}</div><div class="liste">${letzte.map((t) => `<button class="zeile" data-akt="trainingAuf" data-id="${t.id}">
         <span class="farbpunkt" style="background:${trainingFarbe(t)}"></span>
-        <div class="haupt"><b>${esc(t.name)}</b><small>${esc([fmtWochentag.format(t.start), t.ende > t.start ? dauer(t.ende - t.start) : '', t.woanders && !satzZahl(t) ? 'woanders trainiert' : `${satzZahl(t)} Sätze`].filter(Boolean).join(', '))}</small></div>${ic('chevR', 16)}</button>`).join('')}</div>`;
+        <div class="haupt"><b>${esc(t.name)}</b><small>${esc([fmtWochentag.format(t.start), t.ende > t.start ? dauer(t.ende - t.start) : '', t.woanders && !satzZahl(t) ? 'woanders trainiert' : `${satzZahl(t)} Sätze`, t.woanders && satzZahl(t) ? 'zuhause' : ''].filter(Boolean).join(', '))}</small></div>${ic('chevR', 16)}</button>`).join('')}</div>`;
     if (!ui.alle && imQ.length > 6) h += `<button class="textknopf mittig" data-akt="alleTrainings">Alle ${imQ.length} anzeigen</button>`;
   }
   return h;
