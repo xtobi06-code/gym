@@ -75,7 +75,7 @@ const UeInfo = {
       <div class="info-zeile"><span class="chip klein">${esc(EQUIP[equip].name)}</span>${g ? `<span class="chip klein">${esc(g.name)}</span>` : ''}</div>
       <div class="gruppe-titel klein">Muskeln</div>
       <div class="muskelchips"><span class="chip klein an">${esc(muskel)}</span>${mit.map((m) => `<span class="chip klein">${esc(m)}</span>`).join('')}</div>
-      ${u && u.notiz ? `<div class="gruppe-titel klein">Deine Notiz</div><p class="info-text">${esc(u.notiz)}</p>` : ''}
+      ${u ? `<div class="gruppe-titel klein">Deine Notiz</div><label class="notizkarte">${ic('notiz', 18)}<textarea data-ein="ueNotiz" data-ue="${esc(u.id)}" rows="1" placeholder="Notiz, z. B. Sitzhöhe oder Bankwinkel">${esc(u.notiz || '')}</textarea></label>` : ''}
       <div id="anleitung"></div>`;
   },
   async anleitung() {

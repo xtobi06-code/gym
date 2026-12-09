@@ -194,6 +194,7 @@ const PlanEd = {
           <button class="rund klein" data-akt="punktWeg" aria-label="Entfernen">${ic('x', 16)}</button>
         </header>
         <div class="uek-inhalt">
+        ${ue ? `<label class="notizkarte">${ic('notiz', 18)}<textarea data-ein="ueNotiz" data-ue="${esc(x.ue)}" rows="1" placeholder="Notiz, z. B. Sitzhöhe oder Bankwinkel">${esc(ue.notiz || '')}</textarea></label>` : ''}
         <div class="punkt-extra">
           <button class="chip klein ${x.warm ? 'an' : ''}" data-akt="punktWarm" aria-pressed="${!!x.warm}">${ic('flamme', 14)} Aufwärmen</button>
           ${(x.alt || []).map((a) => { const au = finde('uebungen', a); return au ? `<span class="chip klein alt">${ic('tausch', 14)} ${esc(au.name)}<button data-akt="altWeg" data-a="${a}" aria-label="Alternative entfernen">${ic('x', 14)}</button></span>` : ''; }).join('')}
