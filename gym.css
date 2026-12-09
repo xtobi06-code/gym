@@ -546,8 +546,8 @@ textarea { display: block; width: 100%; border: 0; background: transparent; outl
 .tage i { position: relative; border-radius: 0; font-size: 0; background: none !important; box-shadow: none !important; }
 .tage i::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--karte3); }
 .tage i.tag.an::before { width: 9px; height: 9px; background: var(--c); }
-.tage i.tag.heute::before { width: 6px; height: 6px; background: var(--pin); }
-.tage i.tag.heute.an::before { width: 9px; height: 9px; background: var(--c); box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--pin); }
+.tage i.tag.heute::before { width: 9px; height: 9px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--text); }   /* heute: weißer Ring, damit Blau für Trainings bleibt */
+.tage i.tag.heute.an::before { width: 9px; height: 9px; background: var(--c); box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--text); }
 .jahrwahl { margin-top: 6px; }
 .kachel .scheibe { width: 54px; height: 54px; }
 .kachel h2 { font-size: 32px; }
