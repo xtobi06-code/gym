@@ -18,7 +18,7 @@ const VORLAGE_ALPHACLUB = (() => {
     g('beinbeuger', 'Beinbeuger', STECK, { anzahl: 21 }),
     g('beinpresse', 'Beinpresse', STECK, { start: 10, schritt: 10, anzahl: 25, marke: 'Technogym' }),
     g('butterfly', 'Butterfly mit Polstern', STECK),
-    g('dips', 'Dips-Maschine', PLATTE, { stange: 1.8, marke: 'Hammer Strength', modell: 'Seated Dip' }),
+    g('dips', 'Dips-Maschine', PLATTE, { marke: 'Hammer Strength', modell: 'Seated Dip' }),
     g('vsquat', 'V-Squat', PLATTE),
     g('brust-platte', 'Brustpresse Plate-Loaded', PLATTE),
     g('fly-platte', 'Chest Fly mit Griffen', STECK),
