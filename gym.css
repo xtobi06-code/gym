@@ -698,3 +698,6 @@ img.vorschau.da, .ablauf img.eins.da { opacity: 1; }
 /* Ort: Studio oder Zuhause, oben auf der Trainingsseite */
 .segment.ortwahl { margin-bottom: 14px; }
 .blatt .notizkarte { background: var(--karte2); }
+
+/* Trend: Kopf nur mit den zwei Zahlen */
+.hero.trend .hero-zahlen { margin-top: 0; padding-top: 0; border-top: 0; }

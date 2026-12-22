@@ -37,6 +37,9 @@ ${window.GYM_VORSCHAU ? '' : `    <div class="gruppe-titel">Sicherung</div>
       <button class="zeile" data-akt="exportieren"><div class="haupt"><b>Als Datei sichern</b><small>${D.trainings.length} Trainings, ${D.geraete.length} Geräte, ${D.uebungen.length} Übungen</small></div>${ic('chevR', 16)}</button>
       <label class="zeile"><div class="haupt"><b>Aus Datei einlesen</b><small>Wird mit dem jetzigen Stand zusammengeführt</small></div>${ic('chevR', 16)}<input type="file" accept="application/json,.json" data-ein="importieren" hidden></label>
     </div>`}
+    <div class="gruppe-titel">Körper</div>
+    <div class="gruppe">${zahlfeld('Körpergewicht', 'data-ein="koerperFeld"', koerperGewicht(), 'kg')}</div>
+    <p class="hinweis oben">Zählt bei Klimmzügen, Dips und anderen Körpergewichtsübungen mit. Eine Änderung gilt ab dem nächsten Training.</p>
     <div class="gruppe-titel">Aufwärmen, Standard</div>
     <div class="muskelchips">${[1, 2].map((n) => `<button class="chip ${aufwaermAnzahl() === n ? 'an' : ''}" data-akt="aufwaermAnzahl" data-n="${n}" aria-pressed="${aufwaermAnzahl() === n}">${n} ${n === 1 ? 'Aufwärmsatz' : 'Aufwärmsätze'}</button>`).join('')}</div>
     <p class="hinweis oben">Standard für neue Übungen mit Aufwärmen. Pro Übung stellst du es im Trainingstag ein.</p>
@@ -87,6 +90,7 @@ function syncFelderLesen() {
   Sync.speichereCfg({ owner: c.owner, repo: c.repo, pfad: c.pfad, token: c.token });
 }
 Object.assign(Ein, {
+  koerperFeld(el) { const n = zahl(el.value); if (n >= 30 && n <= 250) setze('einst', { ...studioEinst(), kgw: n }); },
   syncFeld(el) {
     const c = Sync.cfg();
     c[el.dataset.f] = el.value.trim();

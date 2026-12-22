@@ -78,5 +78,16 @@ document.addEventListener('visibilitychange', () => {
 
 // Ohne Netz starten können (nur wenn die Seite über https ausgeliefert wird)
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.GYM_OHNE_SW) {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* dann eben ohne */ });
+  const sw = navigator.serviceWorker, hatte = !!sw.controller;
+  let neu = false, beruehrt = false;
+  addEventListener('pointerdown', () => { beruehrt = true; }, { once: true, capture: true });
+  // Neue Fassung ist da: nur neu starten, wenn gerade nichts läuft oder offen ist, sonst gilt sie ab dem nächsten Öffnen
+  const wechseln = () => { if (neu && !Aktiv.t && !Blatt.stapel.length && !Sync.laeuft && !Sync.offen) location.reload(); };
+  sw.addEventListener('controllerchange', () => { if (!hatte) return; neu = true; if (!beruehrt) wechseln(); });
+  sw.register('sw.js').then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (neu) wechseln(); else reg.update().catch(() => { /* ohne Netz später */ });
+    });
+  }).catch(() => { /* dann eben ohne */ });
 }

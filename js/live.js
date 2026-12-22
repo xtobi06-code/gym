@@ -246,11 +246,11 @@ const Live = {
     const best = [];
     for (const p of punkte) {
       const vor = Math.max(0, ...verlauf(p.ue).map((v) => v.e));
-      const jetzt = Math.max(0, ...arbeitsSaetze(p).map((s) => e1rm(s.g, s.w)));
-      if (vor > 0 && jetzt > vor + 0.05) best.push({ ue: finde('uebungen', p.ue), jetzt, vor });
+      const jetzt = Math.max(0, ...arbeitsSaetze(p).map((s) => staerke(p.ue, s.g, s.w)));
+      if (vor > 0 && jetzt > vor + 0.05) best.push({ ue: finde('uebungen', p.ue), jetzt, vor, satz: istKoerper(p.ue) ? arbeitsSaetze(p).find((s) => staerke(p.ue, s.g, s.w) === jetzt) : null });
     }
     const vorher = t.plan ? [...D.trainings].reverse().find((x) => x.plan === t.plan && x.id !== t.id && !!x.woanders === !!t.woanders) : null;   // nur mit dem gleichen Ort vergleichen
-    const fertig = setze('trainings', { id: t.id, plan: t.plan, name: t.name, farbe: t.farbe, ...(t.woanders ? { woanders: 1 } : {}), start: t.start, ende: Date.now(), punkte });
+    const fertig = setze('trainings', { id: t.id, plan: t.plan, name: t.name, farbe: t.farbe, ...(t.woanders ? { woanders: 1 } : {}), start: t.start, ende: Date.now(), kgw: koerperGewicht(), punkte });
     const vVol = vorher ? volumen(vorher) : 0, diff = vVol > 0 ? (volumen(fertig) - vVol) / vVol : null;
     const vergleich = diff == null ? '' : `<p class="vergleich ${diff > 0.005 ? 'mehr' : ''}">${Math.abs(diff) < 0.005 ? 'Genauso viel bewegt' : `${Math.round(Math.abs(diff) * 100)} % ${diff > 0 ? 'mehr' : 'weniger'} bewegt`} als beim letzten ${esc(t.name)} (${vorWieLang(vorher.start)})</p>`;
     Aktiv.t = null; Aktiv.sichern();
@@ -266,7 +266,7 @@ const Live = {
           <div><span class="zahl">${Math.round(volumen(fertig)).toLocaleString('de-DE')}</span><small>kg bewegt</small></div>
         </div>
         ${vergleich}
-        ${best.length ? `<div class="gruppe-titel">Neue Bestwerte</div><div class="gruppe">${best.map((b) => `<div class="zeile"><span class="stern">${ic('stern', 18)}</span><div class="haupt"><b>${esc(b.ue ? b.ue.name : 'Übung')}</b><small>Geschätztes Maximum ${rund1(b.jetzt)} kg, bisher ${rund1(b.vor)} kg</small></div></div>`).join('')}</div>` : ''}
+        ${best.length ? `<div class="gruppe-titel">Neue Bestwerte</div><div class="gruppe">${best.map((b) => `<div class="zeile"><span class="stern">${ic('stern', 18)}</span><div class="haupt"><b>${esc(b.ue ? b.ue.name : 'Übung')}</b><small>${b.satz ? satzKurz(b.ue.id, b.satz) : `Geschätztes Maximum ${rund1(b.jetzt)} kg, bisher ${rund1(b.vor)} kg`}</small></div></div>`).join('')}</div>` : ''}
         <button class="knopf haupt breit" data-akt="blattZu">Fertig</button>`,
     });
   },
@@ -429,10 +429,10 @@ Object.assign(Akt, {
 // Geschätztes Maximum über allem Bisherigen (frühere Trainings und schon abgehakte Sätze heute)? Gibt den neuen Wert zurück.
 Live.bestwertPruefen = function (p, s) {
   if (s.auf) return 0;
-  const e = e1rm(s.g, s.w);
+  const e = staerke(p.ue, s.g, s.w);
   if (!(e > 0)) return 0;
   const vorher = Math.max(0, ...verlauf(p.ue).map((v) => v.e));
-  const heute = Math.max(0, ...p.saetze.filter((x) => x !== s && x.ok && !x.auf && x.pr).map((x) => e1rm(x.g, x.w)));
+  const heute = Math.max(0, ...p.saetze.filter((x) => x !== s && x.ok && !x.auf && x.pr).map((x) => staerke(p.ue, x.g, x.w)));
   if (vorher <= 0 || e <= Math.max(vorher, heute) + 0.05) { delete s.pr; return 0; }
   s.pr = 1;
   return e;
@@ -450,7 +450,7 @@ Live.nachHaken = function (pi, si, ok) {
   if (bestwert) {
     const z = $(`.uekarte[data-i="${pi}"] .satz[data-si="${si}"]`);
     if (z) z.classList.add('jubel');
-    toast(`Neuer Bestwert, geschätzt ${rund1(bestwert)} kg`);
+    toast(istKoerper(p.ue) ? `Neuer Bestwert: ${satzKurz(p.ue, p.saetze[si])}` : `Neuer Bestwert, geschätzt ${rund1(bestwert)} kg`);
   }
   if (ok && fertig) {
     const naechste = Aktiv.t.punkte.findIndex((x, j) => j !== pi && x.saetze.some((y) => !y.ok));

@@ -14,6 +14,7 @@ const VORLAGE_ALPHACLUB = (() => {
     g('latzug', 'Latzug', STECK, { marke: 'gym80' }),
     g('kabel', 'Kabelzug', STECK, { anzahl: 26 }),
     g('rudern-breit', 'Rudern breit', STECK, { anzahl: 15, marke: 'ergofit', modell: 'Back Pull 4000' }),
+    g('kelso-platte', 'Rudern mit Brustauflage Plate-Loaded', PLATTE),
     g('beinstrecker', 'Beinstrecker', STECK),
     g('beinbeuger', 'Beinbeuger', STECK, { anzahl: 21 }),
     g('beinpresse', 'Beinpresse', STECK, { start: 10, schritt: 10, anzahl: 25, marke: 'Technogym' }),
@@ -43,7 +44,8 @@ const VORLAGE_ALPHACLUB = (() => {
     u('kabel-rudern', 'Rudern am Kabel', 'kabel', 'Oberer Rücken', ['Lat', 'Bizeps'], 'kabel'),
     u('kabel-latzug', 'Latzug am Kabel', 'kabel', 'Lat', ['Bizeps', 'Oberer Rücken'], 'kabel', 'x-lat-pulldown-kabel'),
     u('kabel-trizeps', 'Trizepsdrücken am Seil', 'kabel', 'Trizeps', [], 'kabel'),
-    u('rudern-breit', 'Rudern mit Brustauflage', 'maschine', 'Oberer Rücken', ['Lat', 'Hintere Schulter', 'Bizeps'], 'rudern-breit'),
+    u('rudern-breit', 'Kelso Shrugs (Brustauflage)', 'plate', 'Oberer Rücken', ['Nacken', 'Hintere Schulter'], 'kelso-platte'),   // id von früher, damit der Verlauf bleibt
+    u('rudern-brust', 'Rudern mit Brustauflage', 'maschine', 'Oberer Rücken', ['Lat', 'Hintere Schulter', 'Bizeps'], 'rudern-breit'),
     u('kelso', 'Kelso Shrug', 'maschine', 'Oberer Rücken', ['Nacken'], 'rudern-breit', 'x-kelso-shrug-plate'),
     u('beinstrecker', 'Beinstrecker', 'maschine', 'Quadrizeps', [], 'beinstrecker'),
     u('dips', 'Dips sitzend', 'plate', 'Trizeps', ['Brust', 'Vordere Schulter'], 'dips'),
@@ -77,6 +79,7 @@ const VORLAGE_INFO = {
   'ac-u-kabel-rudern': { bib: 'seated-cable-row' },
   'ac-u-kabel-trizeps': { bib: 'tricep-pushdown', aehnlich: true },
   'ac-u-rudern-breit': { bib: 'chest-supported-machine-row' },
+  'ac-u-rudern-brust': { bib: 'chest-supported-machine-row' },
   'ac-u-kelso': { bib: 'chest-supported-machine-row', aehnlich: true, anleitung: [
     'Brust fest gegen das Polster legen, Arme hängen gestreckt nach unten.',
     'Nur die Schulterblätter zusammenziehen, die Arme bleiben gestreckt. Das ist keine Ruderbewegung.',

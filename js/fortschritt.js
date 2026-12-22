@@ -1,9 +1,9 @@
 'use strict';
-/* Fortschritt-Reiter: Kalender (wie regelmäßig?) und Kraft (wie stark?). */
+/* Fortschritt-Reiter: Kalender (wie regelmäßig?), Kraft (wie stark?) und Trend (was steigt, was steht?). */
 
 
 function zeigeFortschritt() {
-  return kopf('Fortschritt') + segment('fortschritt', [['kalender', 'Kalender'], ['kraft', 'Kraft']]) + (ui.fortschritt === 'kalender' ? kalenderHtml() : kraftHtml());
+  return kopf('Fortschritt') + segment('fortschritt', [['kalender', 'Kalender'], ['kraft', 'Kraft'], ['trend', 'Trend']]) + (ui.fortschritt === 'kalender' ? kalenderHtml() : ui.fortschritt === 'trend' ? trendHtml() : kraftHtml());
 }
 
 // Quartal als Zahl (Jahr * 4 + 0..3), Anzeige wie 26Q4
@@ -84,10 +84,14 @@ function trainingHtml(t) {
     <button class="textknopf rot mittig" data-akt="trainingWeg" data-id="${t.id}">Training löschen</button>`;
 }
 
+// Ein Satz in Worten. Ohne Gewicht (Körpergewichtsübung ohne Zusatz) steht kein „0 kg“ da
+const satzKurz = (ueId, s) => (s.g ? `${vz(ueId, s.g)}${kg(s.g)} kg × ${s.w}` : `Körpergewicht × ${s.w}`);
+
 /* Kraft: geschätztes Maximum je Übung */
 function kraftDaten(ueId) {
   const rows = verlauf(ueId);
-  const modus = rows.some((r) => r.e > 0) ? 'kg' : 'wdh';   // ohne Gewicht (Körpergewicht) zählen die Wiederholungen
+  // Körpergewicht: bei immer gleichem Zusatz zählen die Wiederholungen, sonst das geschätzte Maximum samt Körpergewicht
+  const modus = istKoerper(ueId) ? (new Set(rows.map((r) => r.g)).size > 1 ? 'kg' : 'wdh') : rows.some((r) => r.e > 0) ? 'kg' : 'wdh';
   const punkte = rows.filter((r) => (modus === 'kg' ? r.e > 0 : r.wmax > 0)).map((r) => ({ ...r, y: modus === 'kg' ? r.e : r.wmax }));
   const echte = D.maxe.filter((m) => m.ue === ueId).sort((a, b) => a.datum - b.datum);
   return { modus, punkte, echte };
@@ -108,6 +112,38 @@ function kraftHtml() {
         <span class="kraftwert"><span class="zahl">${l ? rund1(l.y) : '–'}</span><small>${einheit}</small></span>
       </button>`;
     }).join('')}</div>`;
+}
+
+/* Trend: Was steigt, was steht? Nur Übungen der letzten acht Wochen.
+   Ein einzelner schwacher Tag zählt noch nicht: erst zwei Trainings ohne neuen Bestwert heißen „steht“. */
+function trendDaten() {
+  const seit = Date.now() - 56 * TAG, steigt = [], steht = [], frueh = [];
+  for (const u of D.uebungen) {
+    const { modus, punkte } = kraftDaten(u.id);
+    if (!punkte.length || punkte[punkte.length - 1].ts < seit) continue;
+    if (punkte.length < 3) { frueh.push(u); continue; }
+    let b = 0;   // wann der heutige Bestwert zum ersten Mal erreicht wurde
+    punkte.forEach((p, i) => { if (p.y > punkte[b].y + 0.05) b = i; });
+    const x = { u, modus, punkte, ohne: punkte.length - 1 - b, plus: punkte[b].y - punkte[0].y, prozent: (punkte[b].y / punkte[0].y - 1) * 100 };
+    (x.ohne < 2 ? steigt : steht).push(x);
+  }
+  steigt.sort((a, b) => b.prozent - a.prozent);
+  steht.sort((a, b) => b.ohne - a.ohne);
+  return { steigt, steht, frueh };
+}
+function trendHtml() {
+  const { steigt, steht, frueh } = trendDaten();
+  if (!steigt.length && !steht.length) return `<div class="leer"><h2>Noch zu früh für einen Trend</h2><p>Sobald du eine Übung dreimal trainiert hast, siehst du hier, ob sie steigt oder steht.</p></div>`;
+  const einheit = (x) => (x.modus === 'kg' ? 'kg' : 'Wdh.');
+  const zeile = (x, klein, wert, eh) => `<button class="zeile kraft" data-akt="kraftAuf" data-id="${x.u.id}">
+      <div class="haupt"><b>${esc(x.u.name)}</b><small>${klein}</small></div>${funke(x.punkte)}
+      <span class="kraftwert"><span class="zahl">${wert}</span><small>${eh}</small></span></button>`;
+  return `<div class="hero trend"><div class="hero-zahlen">
+      <div><b class="zahl">${steigt.length}</b><small>${steigt.length === 1 ? 'Übung steigt' : 'Übungen steigen'}</small></div>
+      <div><b class="zahl">${steht.length}</b><small>${steht.length === 1 ? 'Übung steht' : 'Übungen stehen'}</small></div></div></div>
+    ${steigt.length ? `<div class="gruppe-titel">Steigt</div><div class="liste">${steigt.map((x) => zeile(x, `+${rund1(x.plus)} ${einheit(x)} seit ${fmtKurz.format(x.punkte[0].ts)}`, `+${Math.round(x.prozent)}`, '%')).join('')}</div>` : ''}
+    ${steht.length ? `<div class="gruppe-titel">Steht</div><div class="liste">${steht.map((x) => zeile(x, `${x.ohne} Trainings ohne Bestwert`, rund1(x.punkte[x.punkte.length - 1].y), einheit(x))).join('')}</div>` : ''}
+    ${frueh.length ? `<p class="hinweis">${frueh.length === 1 ? 'Eine weitere Übung hast' : `${frueh.length} weitere Übungen hast`} du bisher erst ein- oder zweimal trainiert. Sie erscheinen ab dem dritten Mal.</p>` : ''}`;
 }
 
 // Kleine Verlaufslinie für die Liste
@@ -157,7 +193,7 @@ const Kraft = {
     return `${fmtWochentag.format(p.ts)}: bester Satz ${this.satzText(p)}` + (modus === 'kg' ? `, geschätzt ${rund1(p.y)} kg` : '');
   },
   // Ohne Gewicht (Körpergewichtsübung ohne Zusatz) steht kein „0 kg“ da
-  satzText(r, kurz = false) { return r.g ? `${vz(this.id, r.g)}${kg(r.g)} kg × ${r.w}` : kurz ? `${r.w} Wdh.` : `Körpergewicht × ${r.w}`; },
+  satzText(r, kurz = false) { return !r.g && kurz ? `${r.w} Wdh.` : satzKurz(this.id, r); },
 
   // Liniendiagramm: eine Achse, Zeit nach rechts
   diagramm(punkte, echte, wahl, modus) {

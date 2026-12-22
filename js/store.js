@@ -191,6 +191,16 @@ function e1rm(g, w) {
   return w === 1 ? g : g * (1 + w / 30);
 }
 
+// Körpergewicht: Einstellung, wird beim Beenden ins Training geschrieben (t.kgw), damit alte Trainings stimmen, wenn es sich ändert
+const koerperGewicht = (t) => (t && t.kgw) || (D.einst.find((x) => x.id === 'einst') || {}).kgw || 80;
+const istKoerper = (ueId) => { const g = gewichtVon(finde('uebungen', ueId)); return !!g && g.typ === 'koerper'; };
+// Vergleichswert eines Satzes. Bei Körpergewicht zählt das ganze bewegte Gewicht: Körper plus Zusatz oder minus Unterstützung
+function staerke(ueId, g, w, t) {
+  if (!istKoerper(ueId)) return e1rm(g, w);
+  const last = koerperGewicht(t) + (g || 0);
+  return last > 0 && w > 0 ? last * (w === 1 ? 1 : 1 + w / 30) : 0;
+}
+
 // Letztes Training, in dem die Übung gemacht wurde (vor dem Zeitpunkt "vor")
 function letztes(ueId, vor = Infinity) {
   for (let i = D.trainings.length - 1; i >= 0; i--) {
@@ -211,7 +221,7 @@ function verlauf(ueId) {
     const arbeit = arbeitsSaetze(p);
     let best = null;
     for (const s of arbeit) {
-      const e = e1rm(s.g, s.w);
+      const e = staerke(ueId, s.g, s.w, t);
       if (!best || e > best.e || (e === best.e && (s.g > best.g || (s.g === best.g && s.w > best.w)))) best = { e, g: s.g, w: s.w };
     }
     rows.push({ ts: t.start, tid: t.id, ...best, wmax: Math.max(...arbeit.map((s) => s.w || 0)) });
@@ -220,7 +230,10 @@ function verlauf(ueId) {
 }
 
 // Aufwärmsätze werden gespeichert, zählen aber in keiner Statistik mit
-const volumen = (t) => t.punkte.reduce((sum, p) => sum + arbeitsSaetze(p).reduce((s, x) => s + (x.g || 0) * (x.w || 0), 0), 0);
+const volumen = (t) => t.punkte.reduce((sum, p) => {
+  const basis = istKoerper(p.ue) ? koerperGewicht(t) : 0;
+  return sum + arbeitsSaetze(p).reduce((s, x) => s + Math.max(0, basis + (x.g || 0)) * (x.w || 0), 0);
+}, 0);
 const satzZahl = (t) => t.punkte.reduce((sum, p) => sum + arbeitsSaetze(p).length, 0);
 
 /* Splits: Trainingstage gehören zu einem Split, einer davon ist gerade aktiv */

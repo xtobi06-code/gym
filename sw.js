@@ -1,12 +1,13 @@
 /* Hält die App-Dateien vor, damit sie im Studio auch ohne Netz startet.
-   Mit Netz kommt immer die frische Fassung; dauert das länger als 2,5 s, springt der Vorrat ein. */
-const VORRAT = 'gym-v53';
+   Gestartet wird immer sofort aus dem Vorrat. Eine neue Fassung (neue VORRAT-Nummer) lädt im Hintergrund
+   komplett und löst die alte erst dann ab, damit nie Dateien aus zwei Fassungen gemischt werden. */
+const VORRAT = 'gym-v54';
 const BILDER = 'gym-bilder';
 const DATEIEN = ['./', 'gym.css', 'manifest.json', 'daten/uebungen.json', 'icons/gym-180.png', 'icons/gym-512.png',
   'js/util.js', 'js/store.js', 'js/bibliothek.js', 'js/sync.js', 'js/blatt.js', 'js/satz.js', 'js/live.js', 'js/plan.js', 'js/studio.js', 'js/info.js', 'js/fortschritt.js', 'js/mehr.js', 'js/vorlage.js', 'js/sortier.js', 'js/wisch.js', 'js/main.js'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VORRAT).then((c) => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VORRAT).then((c) => c.addAll(DATEIEN.map((d) => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('gym-') && k !== VORRAT && k !== BILDER).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -22,9 +23,9 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const c = await caches.open(VORRAT);
     const alt = await c.match(e.request, { ignoreSearch: true });
-    const netz = fetch(e.request, { cache: 'no-cache' }).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; });
-    if (!alt) return netz;
-    const zeit = new Promise((ok) => setTimeout(() => ok(null), 2500));
-    return (await Promise.race([netz.catch(() => null), zeit])) || alt;
+    if (alt) return alt;
+    const r = await fetch(e.request, { cache: 'no-cache' });
+    if (r.ok) c.put(e.request, r.clone());
+    return r;
   })());
 });
