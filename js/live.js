@@ -72,7 +72,8 @@ const Live = {
       const a = arbeitsSaetze(p), f = a.filter((s) => s.ok).length;
       ok += f; alle += a.length;
       const el = $(`.uekarte[data-i="${i}"]`);
-      if (el) { el.classList.toggle('zu', !!p.zu); el.classList.toggle('fertig', a.length > 0 && f === a.length); }
+      if (el) { el.classList.toggle('zu', !!p.zu); // Übungen nur zum Aufwärmen sind fertig, wenn der Aufwärmsatz abgehakt ist
+        el.classList.toggle('fertig', a.length ? f === a.length : p.saetze.length > 0 && p.saetze.every((s) => s.ok)); el.classList.toggle('nurwarm', !a.length); }
     });
     const b = $('#live-balken');
     if (b) b.style.width = (alle ? (ok / alle) * 100 : 0) + '%';
@@ -130,7 +131,7 @@ const Live = {
     const alt = letztes(p.ue, t.start);
     const a = arbeitsSaetze(p), fertig = a.filter((s) => s.ok).length;
     const statt = p.statt ? finde('uebungen', p.statt) : null;
-    const unter = [statt ? `statt ${statt.name}` : ortVon(ue), `${fertig} von ${a.length} Sätzen`].filter(Boolean).join(', ');
+    const unter = [statt ? `statt ${statt.name}` : ortVon(ue), a.length || !p.saetze.length ? `${fertig} von ${a.length} Sätzen` : 'nur Aufwärmen'].filter(Boolean).join(', ');
     return `
       <header class="uek-kopf" data-akt="karteKlapp">
         <button class="uek-bild" data-akt="ueInfo" data-id="${esc(p.ue)}" aria-label="Bild und Anleitung">${vorschau(ue)}</button>

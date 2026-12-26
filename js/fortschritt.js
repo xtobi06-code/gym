@@ -72,7 +72,7 @@ function trainingHtml(t) {
       return `<article class="uekarte rueck">
         <header class="uek-kopf">
           <button class="uek-bild" data-akt="ueInfo" data-id="${esc(p.ue)}" aria-label="Bild und Anleitung">${vorschau(ue)}</button>
-          <div class="haupt"><h2>${esc(ue ? ue.name : 'Gelöschte Übung')}</h2><small>${esc([ortVon(ue), `${a.length} ${a.length === 1 ? 'Satz' : 'Sätze'}`].filter(Boolean).join(', '))}</small></div>
+          <div class="haupt"><h2>${esc(ue ? ue.name : 'Gelöschte Übung')}</h2><small>${esc([ortVon(ue), a.length ? `${a.length} ${a.length === 1 ? 'Satz' : 'Sätze'}` : 'nur Aufwärmen'].filter(Boolean).join(', '))}</small></div>
         </header>
         <div class="uek-inhalt">
           ${p.notiz ? `<div class="notizkarte fest">${ic('notiz', 18)}<p>${esc(p.notiz)}</p></div>` : ''}

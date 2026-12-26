@@ -663,7 +663,7 @@ img.vorschau.da, .ablauf img.eins.da { opacity: 1; }
 
 /* Feedback fürs nächste Mal: erscheint, sobald alle Arbeitssätze abgehakt sind, und bleibt auch eingeklappt sichtbar */
 .uek-feedback { display: none; flex-direction: column; gap: 8px; padding: 0 16px 14px; }
-.uekarte.fertig .uek-feedback { display: flex; }
+.uekarte.fertig:not(.nurwarm) .uek-feedback { display: flex; }
 .uek-feedback small { color: var(--t2); font-size: 13px; }
 .uek-feedback > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .uekarte.zu.fertig:has(.uek-feedback .an) { opacity: 1; }
