@@ -1,7 +1,7 @@
 /* Hält die App-Dateien vor, damit sie im Studio auch ohne Netz startet.
    Gestartet wird immer sofort aus dem Vorrat. Eine neue Fassung (neue VORRAT-Nummer) lädt im Hintergrund
    komplett und löst die alte erst dann ab, damit nie Dateien aus zwei Fassungen gemischt werden. */
-const VORRAT = 'gym-v54';
+const VORRAT = 'gym-v55';
 const BILDER = 'gym-bilder';
 const DATEIEN = ['./', 'gym.css', 'manifest.json', 'daten/uebungen.json', 'icons/gym-180.png', 'icons/gym-512.png',
   'js/util.js', 'js/store.js', 'js/bibliothek.js', 'js/sync.js', 'js/blatt.js', 'js/satz.js', 'js/live.js', 'js/plan.js', 'js/studio.js', 'js/info.js', 'js/fortschritt.js', 'js/mehr.js', 'js/vorlage.js', 'js/sortier.js', 'js/wisch.js', 'js/main.js'];

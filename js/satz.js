@@ -38,6 +38,7 @@ const Satz = {
     }
     if (s.w == null) s.w = (davor && davor.w) || (s.auf ? 10 : this.p.wmin) || 10;
     if (this.typ === 'scheiben' && !s.sch) s.sch = this.scheibenAus(s.g);
+    this.stuetze = this.typ === 'koerper' && s.g < 0;
     this.vorher = JSON.stringify([s.g, s.w]);
     this.b = Blatt.auf({ titel: `${s.auf ? 'Aufwärmen' : 'Satz ' + satzLabel(this.p, si)}: ${ue ? ue.name : 'Übung'}`, html: this.html(), onZu: () => this.fertig() });
     this.b.el.classList.add('satzblatt');
@@ -50,7 +51,7 @@ const Satz = {
     const ziel = p.wmin && p.wmax ? `<small>Ziel ${p.wmin} bis ${p.wmax}</small>` : '';
     return `
       <div class="wert" data-akt="wertTippen" role="button" tabindex="0" aria-label="Gewicht eintippen">
-        <span class="zahl" id="pk-zahl">${kg(s.g)}</span><span class="einheit">kg${this.typ === 'kurzhantel' ? ' je Hantel' : this.typ === 'koerper' ? ' Zusatz' : ''}</span>
+        <span class="zahl" id="pk-zahl">${kg(s.g)}</span><span class="einheit" id="pk-einheit">kg${this.typ === 'kurzhantel' ? ' je Hantel' : this.typ === 'koerper' ? (this.stuetze ? ' Hilfe' : ' Zusatz') : ''}</span>
       </div>
       <div id="pk-bild" class="pk-bild t-${this.typ}">${this.bild()}</div>
       <div class="wdh">
@@ -88,7 +89,8 @@ const Satz = {
       return `<div class="kh-zeiger"></div><div class="kh-leiste" id="pk-kh">${st.map((w) => `<button class="kh ${w === s.g ? 'an' : ''}" data-akt="khWahl" data-g="${w}" style="--h:${Math.round(26 + 44 * Math.sqrt(w / max))}px;--w:${Math.round(11 + 11 * Math.sqrt(w / max))}px" aria-label="${kg(w)} Kilo"><span class="kh-bild"><i></i><b></b><i></i></span><span class="kh-zahl">${kg(w)}</span></button>`).join('')}</div>`;
     }
     return `<div class="schritte">${[-5, -2.5, 2.5, 5].map((d) => `<button class="knopf zweit" data-akt="schritt" data-d="${d}">${d > 0 ? '+' : '−'}${kg(Math.abs(d))}</button>`).join('')}</div>
-      ${this.typ === 'koerper' ? '<p class="hinweis">Bei 0 zählt nur dein Körpergewicht.</p>' : ''}`;
+      ${this.typ === 'koerper' ? `<button class="chip ${this.stuetze ? 'an' : ''}" id="pk-stuetze" data-akt="stuetze" aria-pressed="${this.stuetze}">${ic('minus', 15)} Mit Unterstützung</button>
+      <p class="hinweis">Bei 0 zählt nur dein Körpergewicht. Unterstützung, etwa Füße auf einer Stütze, steht als Minus.</p>` : ''}`;
   },
 
   schKlasse: (w) => 's' + String(w).replace('.', '_'),
@@ -174,13 +176,21 @@ const Satz = {
 
   setzeGewicht(n) {
     const s = this.s;
-    s.g = Math.max(0, Math.round(n * 100) / 100);
+    s.g = Math.max(this.typ === 'koerper' ? -200 : 0, Math.round(n * 100) / 100);
+    if (this.typ === 'koerper' && s.g) this.stuetzeZeigen(s.g < 0);
     delete s.zu;
     if (this.typ === 'scheiben') { s.sch = this.scheibenAus(s.g); $('#pk-bild', this.b.el).innerHTML = this.bild(); }
     if (this.typ === 'kurzhantel') { $('#pk-bild', this.b.el).innerHTML = this.bild(); this.nachZeichnen(true); }
     if (this.typ === 'stack') { $('#pk-bild', this.b.el).innerHTML = this.bild(); this.nachZeichnen(true); }
     this.nachZeichnen();
     Aktiv.sichern();
+  },
+
+  // Körpergewicht: Zusatz (plus) oder Unterstützung (minus)
+  stuetzeZeigen(an) {
+    this.stuetze = an;
+    const c = $('#pk-stuetze', this.b.el); c.classList.toggle('an', an); c.setAttribute('aria-pressed', an);
+    $('#pk-einheit', this.b.el).textContent = an ? 'kg Hilfe' : 'kg Zusatz';
   },
 
   // Beim Schließen: geändertes Gewicht auf die folgenden, noch offenen Sätze übertragen
@@ -249,6 +259,7 @@ Object.assign(Akt, {
     const box = $('#pk-kh', Satz.b.el);
     box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth' });
   },
+  stuetze() { Satz.stuetzeZeigen(!Satz.stuetze); if (Satz.s.g) Satz.setzeGewicht(-Satz.s.g); },
   schritt(el) { Satz.setzeGewicht((Satz.s.g || 0) + +el.dataset.d); },
   wdh(el) {
     const s = Satz.s;
@@ -259,7 +270,7 @@ Object.assign(Akt, {
   wertTippen(el) {
     if ($('input', el)) return;
     const span = $('.zahl', el);
-    span.innerHTML = `<input inputmode="decimal" enterkeyhint="done" value="${kg(Satz.s.g)}" aria-label="Gewicht in Kilo">`;
+    span.innerHTML = `<input inputmode="decimal" enterkeyhint="done" value="${kg(Satz.typ === 'koerper' ? Math.abs(Satz.s.g) : Satz.s.g)}" aria-label="Gewicht in Kilo">`;
     const inp = $('input', span);
     // Feld wächst mit der Zahl, damit auch 102,5 ganz zu sehen ist
     const breite = () => { inp.style.width = `${Math.max(2, inp.value.length) + 0.4}ch`; };
@@ -267,7 +278,8 @@ Object.assign(Akt, {
     Satz.b.el.classList.add('tippt');   // Gewichtsbild und Wiederholungen weg, solange die Tastatur offen ist
     inp.focus(); inp.select();
     const fertig = () => {
-      const n = zahl(inp.value);
+      let n = zahl(inp.value);
+      if (n && Satz.typ === 'koerper') n = Math.abs(n) * (Satz.stuetze ? -1 : 1);   // die Zifferntastatur hat kein Minus
       Satz.b.el.classList.remove('tippt');
       span.textContent = kg(Satz.s.g);
       if (n != null && n !== Satz.s.g) Satz.setzeGewicht(n);

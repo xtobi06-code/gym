@@ -49,7 +49,7 @@ function uebungsListe(treffer) {
   if (!treffer.length) return `<p class="hinweis oben">Keine Übung passt zur Suche.</p>`;
   return nachMuskel(treffer).map(([mk, liste]) => `<div class="gruppe-titel">${esc(mk)}<span class="zahl-klein">${liste.length}</span></div><div class="liste">${liste.map((u) => {
     const o = ortVon(u);
-    return `<button class="zeile mitbild" data-akt="ueInfo" data-id="${u.id}" data-wisch="uebungen">${vorschau(u)}<div class="haupt"><b>${esc(u.name)}</b>${o ? `<small>${esc(o)}</small>` : ''}</div>${u.notiz ? `<span class="neben">${ic('notiz', 16)}</span>` : ''}${ic('chevR', 16)}</button>`;
+    return `<button class="zeile mitbild" data-akt="ueInfo" data-id="${u.id}" data-wisch="uebungen">${vorschau(u)}<div class="haupt"><b>${esc(u.name)}</b>${o ? `<small>${esc(o)}</small>` : ''}</div>${notizVon(u) ? `<span class="neben">${ic('notiz', 16)}</span>` : ''}${ic('chevR', 16)}</button>`;
   }).join('')}</div>`).join('');
 }
 Object.assign(Ein, {
@@ -228,7 +228,7 @@ const UeEd = {
       <div class="muskelchips">${REGIONEN.map(([, l]) => l.filter((m) => m !== u.muskel).map((m) => `<button class="chip klein ${u.muskeln2.includes(m) ? 'an' : ''}" data-akt="uMuskel2" data-m="${esc(m)}" aria-pressed="${u.muskeln2.includes(m)}">${esc(m)}</button>`).join('')).join('')}</div>
       <div class="gruppe">${auswahl('Pause', 'data-ein="uPause"', [60, 90, 120, 150, 180, 240, 300].map((n) => [String(n), pauseText(n)]), String(u.pause || 120))}</div>
       <div class="gruppe-titel">Notiz</div>
-      <div class="gruppe"><label class="zeile notizzeile"><textarea data-ein="uFeld" data-f="notiz" rows="3" placeholder="Einstellungen und worauf du achten willst, z. B. Bank auf 30°, Sitz Stufe 4, Ellbogen eng">${esc(u.notiz)}</textarea></label></div>
+      <div class="gruppe"><label class="zeile notizzeile"><textarea data-ein="uFeld" data-f="${notizFeld()}" rows="3" placeholder="Einstellungen und worauf du achten willst, z. B. Bank auf 30°, Sitz Stufe 4, Ellbogen eng">${esc(notizVon(u))}</textarea></label></div>
       <p class="hinweis">Die Notiz steht bei jedem Training bei der Übung.</p>
       ${this.neu ? '' : `<button class="textknopf rot mittig" data-akt="ueWeg">Übung löschen</button>`}`;
   },

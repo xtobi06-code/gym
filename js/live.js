@@ -141,7 +141,7 @@ const Live = {
       <div class="uek-inhalt">
         ${alt && MARKEN[alt.p.marke] ? `<div class="fb-hinweis">${ic(MARKEN[alt.p.marke].ic, 18)}<span>Letztes Mal vorgenommen: <b>${MARKEN[alt.p.marke].lang}</b></span></div>` : ''}
         ${alt && (alt.p.marke === 'halten' || alt.p.marke === 'technik') ? '' : this.progression(p, alt)}
-        <label class="notizkarte">${ic('notiz', 18)}<textarea data-ein="ueNotiz" data-ue="${esc(p.ue)}" rows="1" placeholder="Notiz, z. B. Sitzhöhe oder Bankwinkel">${esc(ue ? ue.notiz : '')}</textarea></label>
+        <label class="notizkarte">${ic('notiz', 18)}<textarea data-ein="ueNotiz" data-ue="${esc(p.ue)}" rows="1" placeholder="${notizPlatz(!!Aktiv.t.woanders)}">${esc(notizVon(ue, !!Aktiv.t.woanders))}</textarea></label>
         <div class="liste saetze">${p.saetze.map((_, si) => this.satz(p, si, alt)).join('')}</div>
         <div class="satzknoepfe">
           <button class="textknopf" data-akt="satzPlus">${ic('plus', 16)} Satz</button>
@@ -239,7 +239,7 @@ const Live = {
   abschliessen() {
     const t = Aktiv.t;
     const punkte = t.punkte.map((p) => ({
-      ue: p.ue, marke: p.marke || '', notiz: (finde('uebungen', p.ue) || {}).notiz || '',
+      ue: p.ue, marke: p.marke || '', notiz: notizVon(finde('uebungen', p.ue), !!t.woanders),
       saetze: p.saetze.filter((s) => s.ok).map((s) => ({ g: s.g, w: s.w, ...(s.auf ? { auf: 1 } : {}), ...(s.sch ? { sch: s.sch } : {}), ...(s.zu ? { zu: 1 } : {}) })),
     })).filter((p) => p.saetze.length);
     // Bestwerte gegenüber allem Bisherigen
@@ -465,7 +465,7 @@ Object.assign(Ein, {
     wachse(el);
     const ue = finde('uebungen', el.dataset.ue);
     if (!ue) return;
-    ue.notiz = el.value; ue.u = Date.now();
+    ue[notizFeld()] = el.value; ue.u = Date.now();
     sichern();
   },
 });

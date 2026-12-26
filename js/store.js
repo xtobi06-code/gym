@@ -266,6 +266,13 @@ const istZuhause = () => !!(D.einst.find((x) => x.id === 'einst') || {}).zuhause
 const ortListe = (p, heim = istZuhause()) => (heim ? p.heim || [] : p.punkte);
 const ortPlan = (p, heim) => ({ ...p, punkte: ortListe(p, heim) });
 
+/* Notizen je Ort: notiz gilt fürs Studio, notizHeim für zuhause. Im laufenden Training zählt dessen Ort, sonst der Umschalter.
+   Reine Heimübungen (id zh-…) hatten ihre Notiz schon vor der Trennung in notiz, dort dient sie als Vorgabe. */
+const amHeimort = () => (Aktiv.t && !$('#live').hidden ? !!Aktiv.t.woanders : istZuhause());
+const notizFeld = (heim = amHeimort()) => (heim ? 'notizHeim' : 'notiz');
+const notizVon = (u, heim = amHeimort()) => (!u ? '' : heim ? u.notizHeim ?? (String(u.id).startsWith('zh-') ? u.notiz || '' : '') : u.notiz || '');
+const notizPlatz = (heim = amHeimort()) => (heim ? 'Notiz für zuhause' : 'Notiz, z. B. Sitzhöhe oder Bankwinkel');
+
 /* Laufendes Training: liegt getrennt und wird nicht synchronisiert, bis es beendet ist */
 const Aktiv = {
   t: lager.get(LS_AKTIV, null),
